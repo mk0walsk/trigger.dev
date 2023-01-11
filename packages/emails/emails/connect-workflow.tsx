@@ -22,8 +22,6 @@ export default function Email({
       <Head />
       <Preview>You need to connect your workflow!</Preview>
       <Section style={main}>
-        <Text style={paragraph}>Hey {name ?? "there"},</Text>
-
         <Text style={paragraph}>
           Your workflow {workflowId ?? "WORKFLOWID"} can’t run because you need
           to connect to {integration ?? "INTEGRATION"}.
