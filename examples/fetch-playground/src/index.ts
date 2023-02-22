@@ -131,7 +131,7 @@ export const bookingPayloadSchema = z.object({
 new Trigger({
   id: "caldotcom-to-slack-2",
   name: "Cal.com To Slack",
-  apiKey: "trigger_dev_zC25mKNn6c0q",
+  apiKey: "trigger_development_lwlXEjyhSNF4",
   endpoint: "ws://localhost:8889/ws",
   logLevel: "debug",
   on: webhookEvent({
