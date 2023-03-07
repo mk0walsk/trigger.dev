@@ -37,7 +37,7 @@ export class ProjectOverviewPresenter {
         projectId,
       },
       orderBy: {
-        updatedAt: "desc",
+        version: "desc",
       },
       take: 5,
     });
