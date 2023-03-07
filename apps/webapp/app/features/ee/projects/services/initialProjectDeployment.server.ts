@@ -41,7 +41,7 @@ export class InitialProjectDeployment {
       `Creating deployment for latest commit for ${project.name}: ${latestCommit.sha}`
     );
 
-    await this.#createProjectDeployment.call({
+    return await this.#createProjectDeployment.call({
       project,
       environment,
       authorization: appAuthorization,
