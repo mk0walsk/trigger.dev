@@ -1,5 +1,5 @@
 {
-  "extends": "@trigger.dev/tsconfig/node16.json",
+  "extends": "@trigger.dev/tsconfig/node18.json",
   "include": ["./src/**/*.ts", "tsup.config.ts"],
   "compilerOptions": {
     "experimentalDecorators": true,
@@ -8,7 +8,9 @@
       "@trigger.dev/internal/*": ["../common-schemas/src/*"],
       "@trigger.dev/internal": ["../common-schemas/src/index"]
     },
-    "lib": ["DOM", "DOM.Iterable"]
+    "lib": ["DOM", "DOM.Iterable"],
+    "declaration": false,
+    "declarationMap": false
   },
   "exclude": ["node_modules"]
 }
