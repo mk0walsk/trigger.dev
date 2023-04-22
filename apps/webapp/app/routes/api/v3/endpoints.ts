@@ -3,6 +3,7 @@ import { json } from "@remix-run/server-runtime";
 import { z } from "zod";
 import { authenticateApiRequest } from "~/services/apiAuth.server";
 import { CreateEndpointService } from "~/services/endpoints/createEndpoint.server";
+import { logger } from "~/services/logger";
 
 const BodySchema = z.object({
   url: z.string(),
@@ -10,6 +11,8 @@ const BodySchema = z.object({
 });
 
 export async function action({ request }: ActionArgs) {
+  logger.info("Creating endpoint", { url: request.url });
+
   // Ensure this is a POST request
   if (request.method.toUpperCase() !== "POST") {
     return { status: 405, body: "Method Not Allowed" };
@@ -19,6 +22,8 @@ export async function action({ request }: ActionArgs) {
   const authenticatedEnv = await authenticateApiRequest(request);
 
   if (!authenticatedEnv) {
+    logger.info("Invalid or missing api key", { url: request.url });
+
     return json({ error: "Invalid or Missing API key" }, { status: 401 });
   }
 
@@ -44,6 +49,11 @@ export async function action({ request }: ActionArgs) {
     return json(endpoint);
   } catch (error) {
     if (error instanceof Error) {
+      logger.error("Error creating endpoint", {
+        url: request.url,
+        error: error.message,
+      });
+
       return json({ error: error.message }, { status: 400 });
     }
 
