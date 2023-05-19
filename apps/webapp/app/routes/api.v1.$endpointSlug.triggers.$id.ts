@@ -1,14 +1,10 @@
 import type { ActionArgs } from "@remix-run/server-runtime";
 import { json } from "@remix-run/server-runtime";
-import {
-  RegisterTriggerBodySchema,
-  UpdateTriggerSourceBodySchema,
-} from "@trigger.dev/internal";
+import { RegisterTriggerBodySchema } from "@trigger.dev/internal";
 import { z } from "zod";
 import { authenticateApiRequest } from "~/services/apiAuth.server";
 import { logger } from "~/services/logger";
-import { UpdateSourceService } from "~/services/sources/updateSource.server";
-import { RegisterTriggerService } from "~/services/triggers/registerTrigger.server";
+import { RegisterTriggerSourceService } from "~/services/triggers/registerTriggerSource.server";
 
 const ParamsSchema = z.object({
   endpointSlug: z.string(),
@@ -49,7 +45,7 @@ export async function action({ request, params }: ActionArgs) {
     return json({ error: "Invalid request body" }, { status: 400 });
   }
 
-  const service = new RegisterTriggerService();
+  const service = new RegisterTriggerSourceService();
 
   try {
     const source = await service.call({
