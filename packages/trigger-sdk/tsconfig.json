@@ -5,8 +5,8 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "paths": {
-      "@trigger.dev/internal/*": ["../common-schemas/src/*"],
-      "@trigger.dev/internal": ["../common-schemas/src/index"]
+      "@trigger.dev/internal/*": ["../internal/src/*"],
+      "@trigger.dev/internal": ["../internal/src/index"]
     },
     "lib": ["DOM", "DOM.Iterable"],
     "declaration": false,
