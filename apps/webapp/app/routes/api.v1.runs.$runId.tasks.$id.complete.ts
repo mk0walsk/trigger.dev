@@ -1,10 +1,10 @@
 import type { ActionArgs } from "@remix-run/server-runtime";
 import { json } from "@remix-run/server-runtime";
-import type { CompleteTaskBodyOutput } from "@trigger.dev/internal";
+import type { CompleteTaskBodyOutput, ServerTask } from "@trigger.dev/internal";
 import { CompleteTaskBodyInputSchema } from "@trigger.dev/internal";
 import { z } from "zod";
-import type { PrismaClient } from "~/db.server";
-import { prisma } from "~/db.server";
+import { $transaction, PrismaClient, prisma } from "~/db.server";
+import { taskWithAttemptsToServerTask } from "~/models/task.server";
 import type { AuthenticatedEnvironment } from "~/services/apiAuth.server";
 import { authenticateApiRequest } from "~/services/apiAuth.server";
 import { logger } from "~/services/logger";
@@ -81,7 +81,7 @@ export class CompleteRunTaskService {
     runId: string,
     id: string,
     taskBody: CompleteTaskBodyOutput
-  ) {
+  ): Promise<ServerTask | undefined> {
     // Using a transaction, we'll first check to see if the task already exists and return if if it does
     // If it doesn't exist, we'll create it and return it
     const task = await this.#prismaClient.$transaction(async (prisma) => {
@@ -91,6 +91,15 @@ export class CompleteRunTaskService {
         },
         include: {
           run: true,
+          attempts: {
+            where: {
+              status: "PENDING",
+            },
+            orderBy: {
+              number: "desc",
+            },
+            take: 1,
+          },
         },
       });
 
@@ -117,20 +126,36 @@ export class CompleteRunTaskService {
         return existingTask;
       }
 
-      const task = await prisma.task.update({
-        where: {
-          id,
-        },
-        data: {
-          status: "COMPLETED",
-          output: taskBody.output ?? undefined,
-          completedAt: new Date(),
-        },
+      const task = await $transaction(prisma, async (tx) => {
+        if (existingTask.attempts.length === 1) {
+          await tx.taskAttempt.update({
+            where: {
+              id: existingTask.attempts[0].id,
+            },
+            data: {
+              status: "COMPLETED",
+            },
+          });
+        }
+
+        return await tx.task.update({
+          where: {
+            id,
+          },
+          data: {
+            status: "COMPLETED",
+            output: taskBody.output ?? undefined,
+            completedAt: new Date(),
+          },
+          include: {
+            attempts: true,
+          },
+        });
       });
 
       return task;
     });
 
-    return task;
+    return task ? taskWithAttemptsToServerTask(task) : undefined;
   }
 }
