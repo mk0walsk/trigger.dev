@@ -1,38 +1,20 @@
-import {
-  CheckCircleIcon,
-  ChevronRightIcon,
-  XCircleIcon,
-} from "@heroicons/react/24/solid";
+import { CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/solid";
 import type { LoaderArgs } from "@remix-run/server-runtime";
-import { useCallback, useState } from "react";
 import { typedjson, useTypedLoaderData } from "remix-typedjson";
-import { LogoIcon } from "~/components/LogoIcon";
 import { EnvironmentLabel } from "~/components/environments/EnvironmentLabel";
-import { HowToConnectAnIntegration } from "~/components/helpContent/HelpContentText";
-import { ConnectToIntegrationSheet } from "~/components/integrations/ConnectToIntegrationSheet";
-import { IntegrationWithMissingFieldSheet } from "~/components/integrations/IntegrationWithMissingFieldSheet";
-import { NoIntegrationSheet } from "~/components/integrations/NoIntegrationSheet";
 import { PageBody, PageContainer } from "~/components/layout/AppLayout";
-import { LinkButton } from "~/components/primitives/Buttons";
-import { Callout } from "~/components/primitives/Callout";
-import { DateTime } from "~/components/primitives/DateTime";
 import { Header2 } from "~/components/primitives/Headers";
-import { Help, HelpContent, HelpTrigger } from "~/components/primitives/Help";
-import { Input } from "~/components/primitives/Input";
 import { LabelValueStack } from "~/components/primitives/LabelValueStack";
-import { NamedIcon, NamedIconInBox } from "~/components/primitives/NamedIcon";
+import { NamedIcon } from "~/components/primitives/NamedIcon";
 import {
-  PageButtons,
   PageDescription,
   PageHeader,
   PageTitle,
   PageTitleRow,
 } from "~/components/primitives/PageHeader";
 import { Paragraph } from "~/components/primitives/Paragraph";
-import { Switch } from "~/components/primitives/Switch";
 import {
   Table,
-  TableBlankRow,
   TableBody,
   TableCell,
   TableCellChevron,
@@ -43,23 +25,10 @@ import {
 import { SimpleTooltip } from "~/components/primitives/Tooltip";
 import { useOrganization } from "~/hooks/useOrganizations";
 import { useProject } from "~/hooks/useProject";
-import { useTextFilter } from "~/hooks/useTextFilter";
-import { Organization } from "~/models/organization.server";
-import { Project } from "~/models/project.server";
-import {
-  Client,
-  IntegrationOrApi,
-  IntegrationsPresenter,
-} from "~/presenters/IntegrationsPresenter.server";
 import { TriggersPresenter } from "~/presenters/TriggersPresenter.server";
 import { requireUser } from "~/services/session.server";
 import { Handle } from "~/utils/handle";
-import {
-  ProjectParamSchema,
-  docsCreateIntegration,
-  integrationClientPath,
-  triggerSourcePath,
-} from "~/utils/pathBuilder";
+import { ProjectParamSchema, triggerSourcePath } from "~/utils/pathBuilder";
 
 export const loader = async ({ request, params }: LoaderArgs) => {
   const user = await requireUser(request);
@@ -85,8 +54,6 @@ export default function Integrations() {
   const { triggers } = useTypedLoaderData<typeof loader>();
   const organization = useOrganization();
   const project = useProject();
-
-  console.log(triggers);
 
   return (
     <PageContainer>
