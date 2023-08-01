@@ -122,6 +122,20 @@ client.defineJob({
 });
 
 client.defineJob({
+  id: "stripe-on-price",
+  name: "Stripe On Price",
+  version: "0.1.0",
+  trigger: stripe.onPrice({ events: ["price.created", "price.updated"] }),
+  run: async (payload, io, ctx) => {
+    if (ctx.event.name === "price.created") {
+      await io.logger.info("price created!", { ctx });
+    } else {
+      await io.logger.info("price updated!", { ctx });
+    }
+  },
+});
+
+client.defineJob({
   id: "stripe-on-price-created",
   name: "Stripe On Price Created",
   version: "0.1.0",
